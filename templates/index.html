@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dental Cavity Detection System</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff3b9a;
+            --neon-green: #39ff14;
+            --neon-red: #ff073a;
+            --stock-green: #4caf50;
+            --stock-red: #f44336;
+            --stock-yellow: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--dark-bg);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 10s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header styles */
+        .futuristic-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .glitch-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            text-shadow: 0.05em 0 0 var(--neon-pink), -0.05em -0.025em 0 var(--neon-blue);
+            animation: glitch 725ms infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            92% { transform: translate(0); }
+            93% { transform: translate(-2px, 1px); }
+            94% { transform: translate(2px, -1px); }
+            95% { transform: translate(-1px, 2px); }
+            96% { transform: translate(1px, -2px); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            animation: fadeInUp 1s ease;
+        }
+
+        /* Upload card */
+        .upload-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.2);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 15px 25px;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            color: white;
+            outline: none;
+        }
+
+        .form-control::file-selector-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            color: white;
+            margin-right: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .form-control::file-selector-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: white;
+            cursor: pointer;
+        }
+
+        .analyze-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .analyze-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Image comparison section */
+        .comparison-section {
+            margin-top: 4rem;
+        }
+
+        .image-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .image-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+
+        .image-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .image-container {
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.5s ease;
+            display: block;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            color: white;
+        }
+
+        .image-container:hover .image-overlay {
+            transform: translateY(0);
+        }
+
+        /* Charts section */
+        .charts-section {
+            margin-top: 4rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 30px rgba(255, 59, 154, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--neon-blue);
+            text-align: center;
+        }
+
+        .chart-container {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .chart-container img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        .chart-container:hover img {
+            transform: scale(1.02);
+        }
+
+        /* Stock market specific styles */
+        .stock-ticker {
+            background: linear-gradient(90deg, #16213e, #1a1a2e);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .ticker-item.up {
+            background: rgba(57, 255, 20, 0.2);
+            border-left: 3px solid var(--neon-green);
+        }
+
+        .ticker-item.down {
+            background: rgba(255, 7, 58, 0.2);
+            border-left: 3px solid var(--neon-red);
+        }
+
+        /* Statistics cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: var(--neon-green);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* Affected teeth section */
+        .affected-teeth {
+            background: linear-gradient(135deg, rgba(255, 7, 58, 0.1), rgba(255, 59, 154, 0.1));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 7, 58, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .affected-teeth h4 {
+            color: var(--neon-red);
+            margin-bottom: 1rem;
+        }
+
+        .affected-teeth p {
+            font-size: 1.2rem;
+            word-spacing: 10px;
+        }
+
+        /* Detailed report */
+        .detailed-report {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+
+        .detailed-report h4 {
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+        }
+
+        .report-items {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .report-items::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .report-items::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .report-items::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .report-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .report-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .report-item.cavity {
+            border-left-color: var(--neon-red);
+        }
+
+        .report-item.healthy {
+            border-left-color: var(--neon-green);
+        }
+
+        /* Loading animation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--neon-blue);
+            border-right: 5px solid var(--neon-pink);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Stock market indicator */
+        .stock-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .stock-indicator.up {
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .stock-indicator.down {
+            background: var(--neon-red);
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .glitch-text {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fadeInUp {
+            animation: fadeInUp 1s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loader"></div>
+            <h3>Analyzing Dental X-ray...</h3>
+            <p>Please wait while our AI processes the image</p>
+        </div>
+    </div>
+
+    <!-- Particles Background -->
+    <div id="particles"></div>
+
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="futuristic-header">
+            <h1 class="glitch-text animate__animated animate__fadeInDown">
+                NEURAL DENTAL AI
+            </h1>
+            <p class="subtitle animate__animated animate__fadeInUp">
+                <i class="fas fa-microchip"></i> 
+                Advanced Cavity Detection System v2.0
+                <i class="fas fa-robot"></i>
+            </p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="upload-card animate__animated animate__fadeInUp">
+            <form method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-cloud-upload-alt"></i> 
+                        Select Dental X-ray Image
+                    </label>
+                    <input class="form-control" type="file" name="file" accept="image/*" required>
+                </div>
+                <button type="submit" class="analyze-btn w-100">
+                    <i class="fas fa-microscope"></i> 
+                    ANALYZE WITH AI
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        {% if uploaded_image %}
+        <!-- Image Comparison Section -->
+        <div class="comparison-section">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="image-card animate__animated animate__fadeInLeft">
+                        <h3 class="image-title">
+                            <i class="fas fa-x-ray"></i> Original X-ray
+                        </h3>
+                        <div class="image-container">
+                            <img src="{{ url_for('static', filename=uploaded_image) }}" class="img-fluid" alt="Original X-ray">
+                            <div class="image-overlay">
+                                <span>Original Patient X-ray</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="image-card animate__animated animate__fadeInRight">
+                        <h3 class="image-title">
+                            <i class="fas fa-chart-line"></i> AI Analysis Result
+                        </h3>
+                        <div class="image-container">
+                            <img src="{{ url_for('static', filename=result_image) }}" class="img-fluid" alt="AI Analysis">
+                            <div class="image-overlay">
+                                <span>Green: Healthy | Red: Cavity Detected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Market Style Graph (Featured) -->
+        <div class="charts-section">
+            <div class="row">
+                <div class="col-12">
+                    <div class="chart-card animate__animated animate__fadeInUp" style="border: 2px solid var(--neon-blue);">
+                        <h4 class="chart-title">
+                            <i class="fas fa-chart-line"></i> 
+                            CAVITY SEVERITY
+                            <span class="stock-indicator up"></span> 
+                            <small style="font-size: 0.8rem;"></small>
+                        </h4>
+                        <div class="stock-ticker">
+                            <span class="ticker-item up"><i class="fas fa-arrow-up"></i> Safe Zone: &lt;8%</span>
+                            <span class="ticker-item down"><i class="fas fa-arrow-down"></i> Risk Zone: &gt;8%</span>
+                            <span class="ticker-item"><i class="fas fa-chart-bar"></i> Volume Indicators</span>
+                        </div>
+                        <div class="chart-container">
+                            <img src="{{ url_for('static', filename=stock_graph) }}" class="img-fluid" alt="Graph">
+                        </div>
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i> 
+                                Graph shows cavity severity trend with green (healthy) and red (cavity) zones
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Charts Section -->
+        <div class="charts-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-card animate__animated animate__fadeInUp">
+                        <h4 class="chart-title">
+                            <i class="fas fa-chart-pie"></i> Cavity Distribution
+                        </h4>
+                        <div class="chart-container">
+                            <img src="{{ url_for('static', filename=distribution_chart) }}" class="img-fluid" alt="Distribution Chart">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-card animate__animated animate__fadeInUp">
+                        <h4 class="chart-title">
+                            <i class="fas fa-tachometer-alt"></i> Severity Gauge
+                        </h4>
+                        <div class="chart-container">
+                            <img src="{{ url_for('static', filename=gauge_chart) }}" class="img-fluid" alt="Gauge Chart">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="chart-card animate__animated animate__fadeInUp">
+                        <h4 class="chart-title">
+                            <i class="fas fa-dashboard"></i> AI Dashboard
+                        </h4>
+                        <div class="chart-container">
+                            <img src="{{ url_for('static', filename=dashboard_chart) }}" class="img-fluid" alt="Dashboard">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Report -->
+        <div class="analysis-report animate__animated animate__fadeInUp">
+            {{ result_text | safe }}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random position
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Random size
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Random animation
+                particle.style.animation = `float ${Math.random() * 10 + 5}s linear infinite`;
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Add float animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% {
+                    transform: translateY(0) translateX(0);
+                    opacity: 0;
+                }
+                10% {
+                    opacity: 1;
+                }
+                90% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(-100vh) translateX(20px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize particles
+        document.addEventListener('DOMContentLoaded', createParticles);
+    </script>
+</body>
+</html>
